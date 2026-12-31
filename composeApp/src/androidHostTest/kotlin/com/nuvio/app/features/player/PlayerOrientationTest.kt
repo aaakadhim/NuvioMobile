@@ -5,6 +5,8 @@ import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.window.layout.WindowInfoTracker
+import com.nuvio.app.core.ui.ProvideWindowFold
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,8 +33,11 @@ class PlayerOrientationTest {
 
     private fun assertUnlocksAfterThePlayer() {
         val playerVisible = mutableStateOf(true)
+        val layouts = WindowInfoTracker.getOrCreate(compose.activity).windowLayoutInfo(compose.activity)
         compose.setContent {
-            if (playerVisible.value) LockPlayerToLandscape()
+            ProvideWindowFold(layouts) {
+                if (playerVisible.value) LockPlayerToLandscape()
+            }
         }
 
         compose.runOnIdle {

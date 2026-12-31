@@ -28,19 +28,26 @@ import androidx.core.util.Consumer
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.nuvio.app.core.ui.LocalPlayerLandscapeLockAllowed
 import kotlin.math.roundToInt
 
 @Composable
 actual fun LockPlayerToLandscape() {
     val activity = LocalContext.current.findActivity() ?: return
-    if (!activity.shouldForceLandscapePlayer()) return
+    if (rememberIsInPictureInPicture() || !activity.shouldForceLandscapePlayer()) return
 
-    DisposableEffect(activity) {
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    val lockLandscape = LocalPlayerLandscapeLockAllowed.current ?: return
+    DisposableEffect(activity, lockLandscape) {
+        val orientation = if (lockLandscape) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        if (activity.requestedOrientation != orientation) activity.requestedOrientation = orientation
 
         onDispose {
             // Not the previous value: if Android killed the app during playback, that is this lock itself.
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            if (lockLandscape) activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 }

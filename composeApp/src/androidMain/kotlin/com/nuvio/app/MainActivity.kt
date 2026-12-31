@@ -12,6 +12,7 @@ import androidx.activity.SystemBarStyle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.window.layout.WindowInfoTracker
 import com.nuvio.app.core.auth.AuthStorage
 import com.nuvio.app.core.network.ServerConfigurationStorage
 import com.nuvio.app.core.diagnostics.SentryInitializer
@@ -68,6 +69,7 @@ import com.nuvio.app.features.tmdb.TmdbSettingsStorage
 import com.nuvio.app.features.updater.AndroidAppUpdaterPlatform
 import com.nuvio.app.core.ui.CardDepthStyleStorage
 import com.nuvio.app.core.ui.PosterCardStyleStorage
+import com.nuvio.app.core.ui.ProvideWindowFold
 import com.nuvio.app.core.poster.CustomPosterUrlStorage
 import com.nuvio.app.features.usenet.UsenetPlatform
 import com.nuvio.app.features.watched.WatchedStorage
@@ -172,12 +174,13 @@ open class MainActivity : AppCompatActivity() {
             it.remove()
             applyEdgeToEdge()
         }
+        val windowLayouts = WindowInfoTracker.getOrCreate(this).windowLayoutInfo(this)
         setContent {
             CompositionLocalProvider(
                 LocalLaunchAnimationLoading provides { loadingAnimation = it },
                 LocalLaunchIcon provides launchIcon,
             ) {
-                App()
+                ProvideWindowFold(windowLayouts) { App() }
             }
         }
     }
